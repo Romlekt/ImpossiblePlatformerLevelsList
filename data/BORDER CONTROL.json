@@ -6,9 +6,10 @@
     "video": "https://www.youtube.com/watch?v=y4Axs3yRd7c",
     "records": [
        {
-            "user": "Tazǝ, ",
+            "user": "Tazǝ",
             "link": "https://www.youtube.com/watch?v=y4Axs3yRd7c",
-            "time": [0, 0, 19, 629]
+            "time": [0, 0, 19, 629],
+            "type": "TAS"
         }
     ]
 }

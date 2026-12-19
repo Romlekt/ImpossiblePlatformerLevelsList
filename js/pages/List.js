@@ -2,6 +2,7 @@ import { store } from "../main.js";
 import { embed } from "../util.js";
 import { score, toDisplay } from "../score.js";
 import { fetchEditors, fetchList } from "../content.js";
+import { getRecordPanelState } from "../records.js";
 
 import Spinner from "../components/Spinner.js";
 import LevelAuthors from "../components/List/LevelAuthors.js";
@@ -13,6 +14,8 @@ const roleIconMap = {
     dev: "code",
     trial: "user-lock",
 };
+
+const recordTypes = ['TAS', 'RTA'];
 
 export default {
     components: { Spinner, LevelAuthors },
@@ -28,7 +31,7 @@ export default {
                             <p class="type-label-lg">#{{ i + 1 }}</p>
                         </td>
                         <td class="level" :class="{ 'active': selected == i, 'error': !level }">
-                            <button @click="selected = i">
+                            <button @click="selectLevel(i)">
                                 <span class="type-label-lg">{{ level?.name || \`Error (\${err}.json)\` }}</span>
                             </button>
                         </td>
@@ -50,20 +53,38 @@ export default {
                             <p>{{ level.id }}</p>
                         </li>
                     </ul>
-                    <h2>Records</h2>
-                    <table class="records">
-                        <tr v-for="record in level.records" class="record">
-                            <td class="percent">
-                                <p>{{ toDisplay(record.time) }}</p>
-                            </td>
-                            <td class="user">
-                                <a :href="record.link" target="_blank" class="type-label-lg">{{ record.user }}</a>
-                            </td>
-                            <td class="mobile">
-                                <img v-if="record.mobile" :src="\`/assets/phone-landscape\${store.dark ? '-dark' : ''}.svg\`" alt="Mobile">
-                            </td>
-                        </tr>
-                    </table>
+                    <div class="records-panel">
+                        <div class="records-header">
+                            <h2 class="records-heading">Records</h2>
+                            <div class="category-switch" role="group" aria-label="Record category">
+                                <button v-for="type in recordTypes" :key="type" :class="{ active: activeRecordType === type }" :aria-pressed="activeRecordType === type" @click="selectedRecordType = type">{{ type }}</button>
+                            </div>
+                        </div>
+                        <p v-if="rtaRecordsClosed" class="records-notice" role="status">Not Accepting RTA Records</p>
+                        <section class="records-group" :aria-label="activeRecordType + ' records'">
+                            <table v-if="recordGroups[activeRecordType].length || activeRecordType !== 'RTA' || !rtaRecordsClosed" class="records">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Time</th>
+                                        <th scope="col">User</th>
+                                        <th scope="col" aria-label="World record"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-if="!recordGroups[activeRecordType].length"><td colspan="3" class="records-empty">No {{ activeRecordType }} records yet.</td></tr>
+                                    <tr v-for="(record, index) in recordGroups[activeRecordType]" :key="index" class="record">
+                                        <td class="time"><p>{{ toDisplay(record.time) }}</p></td>
+                                        <td class="user">
+                                            <a v-if="record.link" :href="record.link" target="_blank" rel="noopener" class="type-label-lg">{{ record.user }}</a>
+                                            <span v-else class="type-label-lg">{{ record.user }}</span>
+                                            <img v-if="record.mobile" :src="\`/assets/phone-landscape\${store.dark ? '-dark' : ''}.svg\`" alt="Mobile">
+                                        </td>
+                                        <td class="record-type"><span v-if="record.wr" class="type-label-lg" title="World record">WR</span><span v-else aria-label="Not a world record">-</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </section>
+                    </div>
                 </div>
                 <div v-else class="level" style="height: 100%; justify-content: center; align-items: center;">
                     <p>(ノಠ益ಠ)ノ彡┻━┻</p>
@@ -96,16 +117,30 @@ export default {
         editors: [],
         loading: true,
         selected: 0,
+        selectedRecordType: null,
         errors: [],
         roleIconMap,
+        recordTypes,
         store
     }),
     computed: {
         level() {
-            return this.list[this.selected][0];
+            return this.list?.[this.selected]?.[0];
+        },
+        recordPanel() {
+            return getRecordPanelState(this.level, this.selectedRecordType);
+        },
+        recordGroups() {
+            return this.recordPanel.groups;
+        },
+        rtaRecordsClosed() {
+            return this.recordPanel.rtaRecordsClosed;
+        },
+        activeRecordType() {
+            return this.recordPanel.activeRecordType;
         },
         video() {
-            return embed(this.level.video);
+            return this.level ? embed(this.level.video) : '';
         },
     },
     async mounted() {
@@ -134,6 +169,10 @@ export default {
         this.loading = false;
     },
     methods: {
+        selectLevel(index) {
+            this.selected = index;
+            this.selectedRecordType = null;
+        },
         embed,
         score,
         toDisplay

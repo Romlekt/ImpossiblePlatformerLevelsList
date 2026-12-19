@@ -4,18 +4,19 @@
 .page-leaderboard {
     height: 100%;
     display: grid;
-    grid-template-columns: minmax(24rem, 2fr) 3fr;
+    grid-template-columns: minmax(17rem, 0.8fr) minmax(0, 1.7fr);
     grid-template-rows: max-content 1fr;
     column-gap: 2rem;
     max-width: 80rem;
     margin: 0 auto;
+    padding-inline: 1rem;
 }
 .page-leaderboard > div {
     overflow-y: auto;
 }
 .page-leaderboard .error-container {
     grid-row: 1;
-    grid-column: 1 / span 2;
+    grid-column: 1 / -1;
 }
 .page-leaderboard .error-container .error {
     padding: 1rem;
@@ -25,33 +26,64 @@
 .page-leaderboard .board-container,
 .page-leaderboard .player-container {
     grid-row: 2;
-    padding-block: 2rem;
+    padding-block: 1.5rem;
 }
-.page-leaderboard .board-container {
-    padding-inline: 1rem;
+.page-leaderboard .board-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+}
+.page-leaderboard .board-header h2 {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    letter-spacing: 0;
 }
 .page-leaderboard .board {
-    table-layout: auto;
-    display: block;
+    table-layout: fixed;
     width: 100%;
 }
+.page-leaderboard .board th {
+    font-family: "Lexend Deca", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 700;
+    height: 2.5rem;
+}
+.page-leaderboard .board th,
+.page-leaderboard .board td {
+    padding-inline: 0.75rem;
+    vertical-align: middle;
+}
 .page-leaderboard .board .rank {
-    padding-block: 1rem;
-    text-align: end;
+    width: 3.5rem;
+    text-align: center;
 }
 .page-leaderboard .board .total {
-    padding: 1rem;
+    width: 6.5rem;
     text-align: end;
 }
 .page-leaderboard .board .user {
-    width: 100%;
+    text-align: start;
+}
+.page-leaderboard .board td.user {
+    padding: 0;
+}
+.page-leaderboard .board th.user {
+    padding-inline: 0.75rem;
+}
+.page-leaderboard .board .board-empty {
+    padding-block: 0.75rem;
+    text-align: start;
 }
 .page-leaderboard .board .user button {
+    display: block;
+    width: 100%;
     background-color: var(--color-background);
     color: var(--color-on-background);
     border: none;
     border-radius: 0.5rem;
-    padding: 1rem;
+    padding: 0.75rem;
     text-align: start;
     word-break: normal;
     overflow-wrap: anywhere;
@@ -68,26 +100,138 @@
 .page-leaderboard .player {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
-    padding-right: 2rem;
+    gap: 1.5rem;
+}
+.page-leaderboard .player-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+}
+.page-leaderboard .player-summary h1 {
+    min-width: 0;
+    font-size: 2rem;
+    line-height: 2.5rem;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+}
+.page-leaderboard .player h2 {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    letter-spacing: 0;
+}
+.page-leaderboard .player-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    margin-left: auto;
+}
+.page-leaderboard .player-total {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    align-items: flex-end;
+}
+.page-leaderboard .player-total strong {
+    font-family: "Lexend Deca", sans-serif;
+    font-size: 1.5rem;
+    line-height: 1.75rem;
+}
+.page-leaderboard .player-records-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1rem;
 }
 .page-leaderboard .player .table {
+    width: 100%;
     table-layout: fixed;
 }
-.page-leaderboard .player .table tr td:not(:last-child) {
-    padding-right: 2rem;
+.page-leaderboard .player .table th,
+.page-leaderboard .player .table td {
+    padding: 0.625rem 0.5rem;
+    vertical-align: middle;
 }
-.page-leaderboard .player .table p,
-.page-leaderboard .player .table a {
-    padding-block: 1rem;
+.page-leaderboard .player .table th {
+    font-family: "Lexend Deca", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 700;
 }
-.page-leaderboard .player .table .rank p,
-.page-leaderboard .player .table .score p {
+.page-leaderboard .player .table .rank {
+    width: 3rem;
+    text-align: center;
+}
+.page-leaderboard .player .table .score {
+    width: 5.5rem;
     text-align: end;
 }
 .page-leaderboard .player .table .level {
-    width: 100%;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+.page-leaderboard .player .table .time {
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    line-height: 1.1rem;
+}
+.page-leaderboard .player .table .time > span:first-child {
+    white-space: nowrap;
+}
+.page-leaderboard .player .table .record-wr {
+    color: var(--color-on-background);
+    font-weight: 700;
+}
+.page-leaderboard .player-records {
+    min-width: 0;
+    border: 1px solid var(--color-background-hover);
+    border-radius: 0.5rem;
+    background-color: var(--color-background-hover);
+    padding: 0.75rem;
+}
+.page-leaderboard .player-records-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.25rem 0.5rem 0.75rem;
+}
+.page-leaderboard .player-records-empty {
+    padding: 0.5rem;
+}
+.page-leaderboard .board p::before,
+.page-leaderboard .board p::after,
+.page-leaderboard .board .type-label-lg::before,
+.page-leaderboard .board .type-label-lg::after,
+.page-leaderboard .player .table p::before,
+.page-leaderboard .player .table p::after,
+.page-leaderboard .player .table .type-label-lg::before,
+.page-leaderboard .player .table .type-label-lg::after {
+    display: none;
 }
 .page-leaderboard .player .table a:hover {
     text-decoration: underline;
+}
+@media screen and (max-width: 950px) {
+    .page-leaderboard .player-records-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media screen and (max-width: 700px) {
+    .page-leaderboard {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        overflow-y: auto;
+    }
+    .page-leaderboard > div {
+        overflow-y: visible;
+    }
+    .page-leaderboard .board-container {
+        max-height: 18rem;
+        overflow-y: auto;
+    }
+    .page-leaderboard .player-container {
+        grid-row: 3;
+        padding-top: 0;
+    }
 }

@@ -5,6 +5,11 @@
     "creators": [],
     "video": "https://youtu.be/HK5KnU2q4kM",
     "records": [
-
+        {
+            "user": "Melting Ice {TAS}",
+            "link": "https://www.youtube.com/watch?v=bf3-PxE6kl0",
+            "time": [0, 3, 2, 387],
+            "type": "TAS"
+        }
     ]
 }

@@ -8,7 +8,8 @@
         {
             "user": "Taze",
             "link": "https://www.youtube.com/watch?v=Ne-tw-G1hm8",
-            "time": [0, 0, 41, 329]
+            "time": [0, 0, 41, 329],
+            "type": "TAS"
         }
     ]
 }

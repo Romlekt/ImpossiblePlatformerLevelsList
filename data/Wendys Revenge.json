@@ -8,7 +8,8 @@
         {
             "user": "Fuyu",
             "link": "https://www.youtube.com/watch?v=bn-e4bj12-0",
-            "time": [0, 0, 13, 795]
+            "time": [0, 0, 13, 795],
+            "type": "TAS"
         }
     ]
 }

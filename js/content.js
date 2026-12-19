@@ -1,4 +1,5 @@
-import { round, score, toMillis, compare } from './score.js';
+import { round, score, compare } from './score.js';
+import { compareRecordTimes, groupRecords } from './records.js';
 
 /**
  * Path to directory containing `_list.json` and all levels
@@ -6,21 +7,26 @@ import { round, score, toMillis, compare } from './score.js';
 const dir = '/data';
 
 export async function fetchList() {
-    const listResult = await fetch(`${dir}/_list.json`);
     try {
+        const listResult = await fetch(`${dir}/_list.json`);
+        if (!listResult.ok) {
+            throw new Error(`Failed to load list (${listResult.status}).`);
+        }
         const list = await listResult.json();
         return await Promise.all(
             list.map(async (path, rank) => {
-                const levelResult = await fetch(`${dir}/${path}.json`);
                 try {
+                    const levelResult = await fetch(`${dir}/${encodeURIComponent(path)}.json`);
+                    if (!levelResult.ok) {
+                        throw new Error(`Failed to load level (${levelResult.status}).`);
+                    }
                     const level = await levelResult.json();
+                    const groups = groupRecords(level.records);
                     return [
                         {
                             ...level,
                             path,
-                            records: level.records.sort(
-                                (a, b) => toMillis(b.time) - toMillis(a.time),
-                            ),
+                            records: Object.values(groups).flat().sort(compareRecordTimes),
                         },
                         null,
                     ];
@@ -49,62 +55,59 @@ export async function fetchEditors() {
 export async function fetchLeaderboard() {
     const list = await fetchList();
 
-    const scoreMap = {};
+    const scoreMap = new Map();
     const errs = [];
+    if (!list) {
+        return [[], ['the list']];
+    }
     list.forEach(([level, err], rank) => {
         if (err) {
             errs.push(err);
             return;
         }
-        let TAS;
-        if (level.records){
-            TAS = level.records[0].time;
-        }
-        // Records
+        const groups = groupRecords(level.records, false);
         level.records.forEach((record) => {
-            const user = Object.keys(scoreMap).find(
-                (u) => u.toLowerCase() === record.user.toLowerCase(),
-            ) || record.user;
-            scoreMap[user] ??= {
-                botted: []
-            };
-            const { botted } = scoreMap[user];
-            if (compare(record.time, TAS)) {
-                botted.push({
-                    rank: rank + 1,
-                    level: level.name,
-                    time: record.time,
-                    score: score(rank + 1, [0,0,0,1], [0,0,0,1]),
-                    link: record.link,
-                });
-                return;
+            const fastest = groups[record.type][0]?.time;
+            const key = record.user.toLowerCase();
+            if (!scoreMap.has(key)) {
+                scoreMap.set(key, { user: record.user, records: [] });
             }
-            else{
-                botted.push({
-                    rank: rank + 1,
-                    level: level.name,
-                    time: record.time,
-                    score: score(rank + 1, record.time, TAS),
-                    link: record.link,
-                });
-            }
-
+            const entry = scoreMap.get(key);
+            entry.records.push({
+                rank: rank + 1,
+                level: level.name,
+                user: record.user,
+                time: record.time,
+                type: record.type,
+                wr: record.wr,
+                score: compare(record.time, fastest)
+                    ? score(rank + 1, [0, 0, 0, 1], [0, 0, 0, 1])
+                    : score(rank + 1, record.time, fastest),
+                link: record.link,
+            });
         });
     });
 
-    // Wrap in extra Object containing the user and total score
-    const res = Object.entries(scoreMap).map(([user, scores]) => {
-        const { botted } = scores;
-        const total = botted
-            .reduce((prev, cur) => prev + cur.score, 0);
+    const res = [...scoreMap.values()].map(({ user, records }) => {
+        const total = records.reduce((prev, cur) => prev + cur.score, 0);
+        const groups = groupRecords(records, false);
+        const totals = Object.fromEntries(Object.entries(groups).map(([type, entries]) => [
+            type, round(entries.reduce((prev, cur) => prev + cur.score, 0)),
+        ]));
 
         return {
             user,
             total: round(total),
-            ...scores,
+            totals,
+            records,
+            groups,
         };
     });
 
-    // Sort by total score
-    return [res.sort((a, b) => b.total - a.total), errs];
+    return [res.sort((a, b) => b.total - a.total || a.user.localeCompare(b.user)), errs];
+}
+
+export function rankLeaderboard(leaderboard, type) {
+    return leaderboard.filter((entry) => entry.groups[type].length)
+        .sort((a, b) => b.totals[type] - a.totals[type] || a.user.localeCompare(b.user));
 }
