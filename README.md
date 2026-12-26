@@ -54,7 +54,6 @@ What are some common reasons for the website not loading?
   by using `Inspect Element` and going to the `Console` tab.
 
 Run locally with `python -m http.server 8000`, then open `http://localhost:8000`.
-Run the record and leaderboard tests with `node --test tests/records.test.js`.
 
 ---
 

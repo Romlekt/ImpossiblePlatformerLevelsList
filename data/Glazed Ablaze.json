@@ -5,6 +5,11 @@
     "creators": [],
     "video": "https://www.youtube.com/watch?v=nM_gvLVRCd4",
     "records": [
-
+        {
+            "user": "glitch36",
+            "link": "https://www.youtube.com/watch?v=3DVw2cn65C0",
+            "time": [0, 0, 47, 16],
+            "type": "TAS"
+        }
     ]
 }
